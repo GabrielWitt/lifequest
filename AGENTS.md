@@ -39,3 +39,13 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## LifeQuest — reglas permanentes
+
+- Lee primero docs/PROGRESS.md y el sprint autorizado. No comiences otro sprint sin validación manual explícita. Conserva docs/product-v1 como historial funcional. Prevalece docs/ARCHITECTURE.md para tecnología.
+- Antes de programar explica problema, arquitectura, casos límite y riesgos. Después explica decisiones y evidencia. TypeScript estricto, sin `any`, responsabilidades pequeñas y composición. Dominio puro, sin React ni IO. Solo rutas en src/app.
+- Mobile first, áreas seguras, controles táctiles y teclado. Verifica desde 320 px. Usa tokens e i18next ES/EN. Nunca traduzcas el contenido personal ni modifiques progreso al cambiar presentación. Usa arte propio.
+- SQLite nativo e IndexedDB web tras contratos. Versiona migraciones antes de cambiar datos persistidos. Pruebas con datos sintéticos. La aplicación debe arrancar localmente sin cuentas ni red.
+- IA opcional. Valida propuestas como datos no confiables y exige aprobación explícita de cada cambio antes de escribir. Memoria por consentimiento. Ningún proveedor recibe acceso de escritura.
+- No publiques secretos, bases personales, modelos, logs privados ni builds. Sin servicios externos obligatorios, pagos, push, EAS remoto o cambios de SDK sin autorización. Mantén desarrollo compatible con Intel Mac.
+- Ejecuta npm test, npx expo lint, npx tsc --noEmit y los controles de docs/TEST_PLAN.md. Distingue exportación, compilación nativa, ejecución y revisión humana. Actualiza progreso y riesgos.
