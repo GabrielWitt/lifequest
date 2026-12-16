@@ -1,43 +1,31 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+cat >> .gitignore <<'EOF'
 
-# dependencies
-node_modules/
-
-# Expo
-.expo/
-dist/
-web-build/
-expo-env.d.ts
-
-# Native
-.kotlin/
-*.orig.*
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
-
-# Metro
-.metro-health-check*
-
-# debug
-npm-debug.*
-yarn-debug.*
-yarn-error.*
-
-# macOS
-.DS_Store
+# Environment and credentials
+.env
+.env.*
+!.env.example
 *.pem
+*.p12
+*.mobileprovision
+credentials.json
+service-account*.json
 
-# local env files
-.env*.local
+# Local AI models
+*.gguf
+*.safetensors
+/models/
 
-# typescript
-*.tsbuildinfo
+# Personal data
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+/data/private/
+/exports/private/
 
-example
-
-# generated native folders
-/ios
-/android
+# Local builds
+/dist/
+/coverage/
+EOF
+node_modules
