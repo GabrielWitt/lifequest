@@ -6,17 +6,30 @@ import { Icon, type IconName, Landscape } from './art';
 export function Page({
   title,
   children,
+  scrollRef,
   hero = false,
-}: PropsWithChildren<{ title: string; hero?: boolean }>) {
+  day,
+}: PropsWithChildren<{
+  title: string;
+  scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>>;
+  hero?: boolean;
+  day?: string;
+}>) {
   const { text, muted, fontFamily, primary, gold, radius, language } =
     useTheme();
   const date = new Intl.DateTimeFormat(language, {
+    timeZone: day ? 'UTC' : undefined,
     weekday: 'long',
     day: 'numeric',
     month: 'long',
-  }).format(new Date());
+  }).format(day ? new Date(day + 'T12:00:00Z') : new Date());
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView
+      ref={scrollRef}
+      automaticallyAdjustKeyboardInsets
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={styles.container}
+    >
       <View style={styles.brand}>
         <Icon name="crest" color={muted} />
         <Text style={[styles.caption, { color: muted }]}>LifeQuest</Text>

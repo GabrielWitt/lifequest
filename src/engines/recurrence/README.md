@@ -1,3 +1,3 @@
 # engines/recurrence
 
-Generar ocurrencias idempotentes por zona y fecha, incluso con cambios de hora. Módulo reservado, sin implementación en S00. Ver [arquitectura](../../../docs/ARCHITECTURE.md).
+Proyección acotada de series, calendario civil y resolución de cambios horarios. Ver [reglas de S01](../../../docs/BUSINESS_RULES.md).

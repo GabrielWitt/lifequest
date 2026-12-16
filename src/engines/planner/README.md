@@ -1,3 +1,3 @@
 # engines/planner
 
-Construir agenda con pausas, energía, disponibilidad y vencimientos. Módulo reservado, sin implementación en S00. Ver [arquitectura](../../../docs/ARCHITECTURE.md).
+Agenda, progreso, vencidas, historial y consultas de disponibilidad. Ver [reglas de S01](../../../docs/BUSINESS_RULES.md).

@@ -1,3 +1,4 @@
+import { messages, term, type Label } from './quests';
 import { createInstance } from 'i18next';
 
 const es = {
@@ -64,11 +65,18 @@ const en: Record<keyof typeof es, string> = {
 };
 const instance = createInstance();
 void instance.init({
-  resources: { es: { translation: es }, en: { translation: en } },
+  resources: {
+    es: { translation: es, quests: messages(0) },
+    en: { translation: en, quests: messages(1) },
+  },
   lng: 'es',
   fallbackLng: 'en',
   initAsync: false,
 });
 export function translator(language: 'es' | 'en') {
   return (key: keyof typeof es) => instance.t(key, { lng: language });
+}
+
+export function questTranslator(lng: 'es' | 'en', fantasy: boolean) {
+  return (key: Label) => instance.t(term(key, fantasy), { lng, ns: 'quests' });
 }

@@ -4,18 +4,27 @@ Los requisitos de PRD, BUSINESS_RULES y USE_CASES de product-v1 se mantienen com
 
 - src/app contiene Slot y rutas /, /quests, /calendar, /companion, /profile y /settings. Navigation adapta los enlaces de Expo Router a barra inferior, lateral compacta desde 700 px y lateral completa desde 1024. Page ofrece desplazamiento y limita la anchura.
 - src/components reúne UI y arte vectorial. src/design define tokens y tamaños. src/themes combina paleta, tipografía y vocabulario de src/locales. i18next resuelve ES/EN. Zustand hidrata una vez y serializa las escrituras.
-- src/domain contiene contratos puros. src/storage separa repositorios de adaptadores. Metro selecciona local.web.ts en navegador y local.ts en móvil. Solo preferencias tiene persistencia real.
+- src/domain contiene contratos puros. src/storage separa repositorios de adaptadores. Metro selecciona local.web.ts en navegador y local.ts en móvil. Preferencias y agenda usan almacenamiento real e independiente.
 - src/ai separa validación y proveedores. No hay red ni inferencia neuronal. tests contiene pruebas independientes de pantallas.
 
-## Límites previstos
+## Motores y extensiones
 
-| Módulo reservado en src | Responsabilidad futura |
+| Módulo en src | Responsabilidad |
 |---|---|
 | engines/quests | Validar transiciones y relación con una sola épica |
 | engines/recurrence | Generar ocurrencias idempotentes por zona y fecha, incluso con cambios de hora |
-| engines/planner | Construir agenda con pausas, energía, disponibilidad y vencimientos |
+| engines/planner | Agenda, disponibilidad y vencimientos en S01. Pausas y energía pendientes |
 | engines/gamification | Calcular recompensas y reversiones desde eventos únicos |
 | ai/memory | Filtrar contexto según consentimiento granular y borrado |
 | integrations | Adaptar calendarios y futura sincronización con autorización revocable |
 
-Cada motor expondrá funciones TypeScript puras. Los casos de uso coordinarán transacciones mediante repositorios inyectados. Una futura sincronización consumirá operaciones identificables desde un adaptador opcional con secretos fuera del cliente. Ninguno de estos motores se ejecuta en S00.
+## Flujo de S01
+
+Las tres rutas de agenda usan QuestScreen en src/features/quests. El mismo formulario atiende creación, edición, excepciones y reprogramación. Detalles e historial son vistas dentro de la ruta. Las otras tres rutas de S00 se conservan.
+
+1. La interfaz envía un comando tipado al almacén reactivo. El repositorio inyectado en src/storage/journal.ts obtiene el día en la zona del diario.
+2. engines/quests aplica las reglas sobre una copia, valida la entrada y prepara los eventos. engines/recurrence resuelve fechas y proyecta intervalos. engines/planner calcula progreso, agenda, historial y disponibilidad.
+3. El adaptador persiste el agregado y su revisión de forma atómica. Zustand publica el resultado tras confirmarse la escritura. La protección de revisión impide que una pestaña con datos viejos sobrescriba otra.
+4. El futuro asistente puede recibir consultas de assistantQueries para pendientes, prioridades, duración, series, historial y bloques ocupados/libres. Usa el mismo planificador que las vistas. Los proveedores conservan sus contratos sin acceso al almacenamiento. Las propuestas futuras requerirán validación, aprobación humana y comandos de dominio.
+
+El documento JSON permite confirmar estado y eventos con una escritura. El coste de carga y escritura crece con el historial. Antes de escalar a historiales grandes conviene medir y migrar a registros indexados. Gamificación, memoria e integraciones siguen reservadas. Ver [reglas](BUSINESS_RULES.md).

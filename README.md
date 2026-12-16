@@ -1,6 +1,10 @@
 # LifeQuest
 
-Agenda personal con presentación RPG opcional. Sprint 00 ofrece seis vistas navegables y ajustes locales. Las actividades, el progreso y el chat siguen en desarrollo.
+Agenda personal con presentación RPG opcional. S01 incorpora misiones, hábitos, historial y calendario locales. No requiere cuentas, modelos ni un servidor de datos. El chat y el balance de personaje siguen pendientes.
+
+Desde Hoy añade una actividad para el día seleccionado. Desde Misiones puedes crearla sin fecha, buscar, filtrar o abrir el historial. Usa Detalles para editar, reprogramar o archivar. Calendario marca días con actividad. Pulsa el campo para elegir fecha u hora y confirma la selección. En Detalles abre Editar misión para reprogramar, u Omitir misión para justificar o aplazar una actividad con horario. Consulta [S01.1](docs/sprints/S01.1.md). Las preferencias de presentación no alteran tu agenda.
+
+Consulta el [estado de S01](docs/sprints/S01.md) y las [reglas de recurrencia](docs/BUSINESS_RULES.md). Los datos permanecen en el dispositivo u origen del navegador. No hay sincronización ni copia remota. Borrar el almacenamiento local puede eliminar la agenda.
 
 ## Desarrollo local
 

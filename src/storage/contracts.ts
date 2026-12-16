@@ -30,3 +30,8 @@ export interface Repositories {
   experience: { appendOnce(entry: ExperienceTransaction): Promise<boolean> };
   memory: Repository<MemoryPreference>;
 }
+
+export interface JournalStorage {
+  readJournal(): Promise<string | null>;
+  compareAndSet(revision: number, value: string): Promise<boolean>;
+}

@@ -1,11 +1,4 @@
-import { Page, Pending } from '@/components/page';
-import { useTheme } from '@/themes';
+import { QuestScreen } from '@/features/quests/screen';
 export default function Screen() {
-  const theme = useTheme();
-  const { t } = theme;
-  return (
-    <Page title={t('calendar')}>
-      <Pending name="calendar" detail={t('calendarDetail')} />
-    </Page>
-  );
+  return <QuestScreen view="calendar" />;
 }

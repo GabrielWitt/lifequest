@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
-import { palettes } from '@/design/tokens';
-import { translator } from '@/locales';
+import { actions, palettes } from '@/design/tokens';
+import { questTranslator, translator } from '@/locales';
 import { local } from '@/storage/local';
 import {
   createPreferenceStore,
@@ -24,6 +24,9 @@ export function useTheme() {
       })
     : undefined;
   return {
+    errorColor: actions.error[mode],
+    label: questTranslator(language, fantasy),
+    fantasy,
     background,
     surface,
     text,

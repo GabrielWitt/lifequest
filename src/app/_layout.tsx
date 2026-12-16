@@ -1,7 +1,16 @@
+import { Toast } from '@/components/toast';
+import { localDay } from '@/engines/recurrence/dates';
+import { useJournal } from '@/features/quests/store';
 import { Slot } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {
+  AppState,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Navigation } from '@/components/navigation';
 import { layoutFor } from '@/design/tokens';
@@ -14,6 +23,23 @@ export default function Layout() {
   useEffect(() => {
     void hydrate();
   }, [hydrate]);
+  useEffect(() => {
+    const refresh = () => {
+      void useJournal.getState().run();
+    };
+    refresh();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refresh();
+    });
+    const timer = setInterval(() => {
+      const { book, today, error } = useJournal.getState();
+      if (book && !error && localDay(book.zone) !== today) refresh();
+    }, 60000);
+    return () => {
+      subscription.remove();
+      clearInterval(timer);
+    };
+  }, []);
   const nav = <Navigation layout={layout} />;
   return (
     <SafeAreaView style={[styles.fill, { backgroundColor: background }]}>
@@ -27,6 +53,7 @@ export default function Layout() {
             </Text>
           )}
           <Slot />
+          <Toast />
         </View>
         {layout === 'bottom' && nav}
       </View>

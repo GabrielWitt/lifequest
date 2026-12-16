@@ -1,34 +1,67 @@
-import type { PreferenceStorage } from './contracts';
+import type { PreferenceStorage, JournalStorage } from './contracts';
 
-function transact(mode: IDBTransactionMode, value?: string) {
-  return new Promise<string | null>((resolve, reject) => {
-    const request = indexedDB.open('lifequest', 1);
-    request.onupgradeneeded = () =>
-      request.result.createObjectStore('preferences');
-    request.onerror = request.onblocked = () =>
-      reject(new Error('IndexedDB unavailable'));
+function transact<T>(
+  name: 'preferences' | 'journal',
+  mode: IDBTransactionMode,
+  run: (store: IDBObjectStore, done: (result: T) => void) => void,
+) {
+  return new Promise<T>((resolve, reject) => {
+    const request = indexedDB.open('lifequest', 2);
+    let blocked = false;
+    request.onupgradeneeded = () => {
+      for (const key of ['preferences', 'journal'])
+        if (!request.result.objectStoreNames.contains(key))
+          request.result.createObjectStore(key);
+    };
+    request.onerror = request.onblocked = () => {
+      blocked = true;
+      reject(Error('IndexedDB unavailable'));
+    };
     request.onsuccess = () => {
-      const database = request.result;
+      const db = request.result;
       try {
-        const transaction = database.transaction('preferences', mode);
-        const store = transaction.objectStore('preferences');
-        const operation =
-          value === undefined
-            ? store.get('current')
-            : store.put(value, 'current');
-        transaction.oncomplete = () => resolve(operation.result ?? null);
-        transaction.onabort = () => reject(transaction.error);
+        if (blocked) return;
+        const tx = db.transaction(name, mode);
+        let result: T;
+        tx.oncomplete = () => resolve(result);
+        tx.onabort = () => reject(tx.error);
+        run(tx.objectStore(name), (value) => {
+          result = value;
+        });
       } catch (error) {
         reject(error);
       } finally {
-        database.close();
+        db.close();
       }
     };
   });
 }
+function read(name: 'preferences' | 'journal') {
+  return transact<string | null>(name, 'readonly', (store, done) => {
+    const get = store.get('current');
+    get.onsuccess = () =>
+      done(
+        name === 'journal' ? (get.result?.value ?? null) : (get.result ?? null),
+      );
+  });
+}
 export const local: PreferenceStorage = {
-  read: () => transact('readonly'),
-  async write(value) {
-    await transact('readwrite', value);
-  },
+  read: () => read('preferences'),
+  write: (value) =>
+    transact<void>('preferences', 'readwrite', (store, done) => {
+      store.put(value, 'current');
+      done();
+    }),
+};
+export const journalStorage: JournalStorage = {
+  readJournal: () => read('journal'),
+  compareAndSet: (revision, value) =>
+    transact<boolean>('journal', 'readwrite', (store, done) => {
+      const get = store.get('current');
+      get.onsuccess = () => {
+        if ((get.result?.revision ?? 0) !== revision) return done(false);
+        store.put({ revision: revision + 1, value }, 'current');
+        done(true);
+      };
+    }),
 };

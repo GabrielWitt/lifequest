@@ -13,20 +13,7 @@ export interface Character {
   hp: number;
   baseAttributes: Record<string, number>;
 }
-export interface Quest {
-  id: string;
-  title: string;
-  epicId?: string;
-  recurrenceId?: string;
-  difficulty: 'easy' | 'medium' | 'hard';
-}
-export interface QuestOccurrence {
-  id: string;
-  questId: string;
-  localDate: string;
-  timeZone: string;
-  status: 'pending' | 'completed' | 'missed' | 'skipped';
-}
+export type { Quest, QuestOccurrence } from './quest';
 export interface EpicQuest {
   id: string;
   title: string;

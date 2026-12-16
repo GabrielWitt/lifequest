@@ -45,3 +45,10 @@ export function layoutFor(width: number) {
   if (width >= 1024) return 'sidebar';
   return width >= 700 ? 'rail' : 'bottom';
 }
+
+export const actions = {
+  edit: { background: '#FFDB69', foreground: '#422C00' },
+  danger: { background: '#A61C32', foreground: '#FFFFFF' },
+  success: { background: '#07613B', foreground: '#FFFFFF' },
+  error: { light: '#A4132D', dark: '#FF9FA9' },
+};

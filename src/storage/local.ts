@@ -1,15 +1,29 @@
 import { openDatabaseAsync } from 'expo-sqlite';
-import type { PreferenceStorage } from './contracts';
+import type { JournalStorage, PreferenceStorage } from './contracts';
 
 async function open() {
   const database = await openDatabaseAsync('lifequest.db');
   await database.execAsync(
     'CREATE TABLE IF NOT EXISTS preferences (id INTEGER PRIMARY KEY, value TEXT NOT NULL)',
   );
+  const version = await database.getFirstAsync<{ user_version: number }>(
+    'PRAGMA user_version',
+  );
+  if (version?.user_version === 0) {
+    await database.withExclusiveTransactionAsync(async (tx) => {
+      await tx.execAsync(
+        'CREATE TABLE IF NOT EXISTS quest_journal(id INTEGER PRIMARY KEY, revision INTEGER NOT NULL, value TEXT NOT NULL); PRAGMA user_version=1',
+      );
+    });
+  }
   return database;
 }
 let connection: ReturnType<typeof open> | undefined;
-const database = () => (connection ??= open());
+const database = () =>
+  (connection ??= open().catch((error) => {
+    connection = undefined;
+    throw error;
+  }));
 
 export const local: PreferenceStorage = {
   async read() {
@@ -24,5 +38,30 @@ export const local: PreferenceStorage = {
     await (
       await database()
     ).runAsync('INSERT OR REPLACE INTO preferences VALUES (1, ?)', value);
+  },
+};
+
+export const journalStorage: JournalStorage = {
+  async readJournal() {
+    const db = await database();
+    const row = await db.getFirstAsync<{ value: string }>(
+      'SELECT value FROM quest_journal WHERE id=1',
+    );
+    return row?.value ?? null;
+  },
+  async compareAndSet(revision, value) {
+    const db = await database();
+    const result =
+      revision === 0
+        ? await db.runAsync(
+            'INSERT OR IGNORE INTO quest_journal(id,revision,value) VALUES(1,1,?)',
+            value,
+          )
+        : await db.runAsync(
+            'UPDATE quest_journal SET revision=revision+1,value=? WHERE id=1 AND revision=?',
+            value,
+            revision,
+          );
+    return result.changes === 1;
   },
 };

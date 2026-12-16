@@ -1,3 +1,3 @@
 # engines/quests
 
-Validar transiciones y relación con una sola épica. Módulo reservado, sin implementación en S00. Ver [arquitectura](../../../docs/ARCHITECTURE.md).
+Comandos y transiciones de misiones, cierres de día y eventos. Ver [reglas de S01](../../../docs/BUSINESS_RULES.md).
