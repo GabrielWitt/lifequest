@@ -1,6 +1,12 @@
 # LifeQuest · 16 de diciembre de 2026
 
-**S00 en validación manual. S01 sin iniciar y sin autorización.** Ver [alcance y decisiones](sprints/S00.md).
+**S00 · COMPLETED · APPROVED**. S01 sigue sin iniciar y requiere autorización independiente.
+
+El usuario aprobó [18 de 18 pruebas manuales](TEST_PLAN.md), incluida la persistencia de preferencias en web y en iPhone físico. Aprobó el diseño como provisional. El refinamiento artístico queda para después de completar las funcionalidades del MVP.
+
+## Evidencia técnica de la implementación inicial
+
+La prueba del simulador y la validación del usuario en iPhone físico corresponden a sesiones distintas.
 
 | Control | Evidencia |
 |---|---|
@@ -13,4 +19,8 @@
 | iOS | Expo Go 58.0.9 en simulador iPhone 17 Pro, iOS 26.3. Arranque confirmado visualmente en Hoy ES, Fantasy Quest y barra inferior tras reintentar apertura. Sin prueba táctil ni de reinicio |
 | Android | Sin dispositivo conectado. Ejecución pendiente |
 
-Falta revisión humana de diseño, accesibilidad, persistencia nativa y arranque autónomo sin red. Ver [plan de pruebas](TEST_PLAN.md). Sin push ni servicios cloud configurados.
+Los [pendientes técnicos](sprints/S00.md#pendientes-técnicos) se mantienen como seguimiento posterior al cierre.
+
+## Regresión de cierre
+
+Jest pasó 6/6 y Expo Doctor 20/20. Expo confirmó la compatibilidad de dependencias. Lint, TypeScript y `git diff --check` finalizaron sin errores. La exportación a un directorio temporal terminó correctamente para web, iOS y Android. Esta regresión no incluyó compilación nativa ni nuevas sesiones en dispositivos.

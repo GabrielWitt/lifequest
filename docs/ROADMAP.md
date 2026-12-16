@@ -1,6 +1,6 @@
 # Cinco días para el MVP personal
 
-Plan propuesto, sujeto a validación. S00 termina antes de autorizar el trabajo del día 2.
+**S00 · COMPLETED · APPROVED** con [18/18 pruebas manuales](TEST_PLAN.md). El día 2 sigue pendiente de autorización. El refinamiento artístico se realizará después de completar las funcionalidades del MVP.
 
 | Día | Objetivo | Evidencia de salida |
 |---|---|---|
