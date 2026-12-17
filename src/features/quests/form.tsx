@@ -1,3 +1,4 @@
+import { contexts } from '@/domain/planning';
 import { useState, useRef } from 'react';
 import { Text, type View, type ScrollView, Keyboard } from 'react-native';
 import { Page, Card } from '@/components/page';
@@ -96,6 +97,12 @@ export function Form({ editor, close }: { editor: Editor; close: () => void }) {
               set={(description) => patch({ description })}
             />
             <Options
+              name="questContext"
+              items={contexts}
+              value={data.context}
+              set={(context) => patch({ context })}
+            />
+            <Options
               name="category"
               items={categories}
               value={data.category}
@@ -120,8 +127,9 @@ export function Form({ editor, close }: { editor: Editor; close: () => void }) {
               name="duration"
               numeric
               value={String(data.duration || '')}
-              set={(v) => patch({ duration: Number(v) })}
+              set={(v) => patch({ duration: Number(v), estimated: false })}
             />
+            {data.estimated && <Copy>{label('estimated')}</Copy>}
             <FieldGroup name="importance">
               <Row>
                 {(['required', 'optional'] as const).map((key) => (
@@ -137,6 +145,14 @@ export function Form({ editor, close }: { editor: Editor; close: () => void }) {
           </Card>
         )}
         <Card title={label('timing')}>
+          {!timingOnly && (
+            <DateField
+              name="deadline"
+              optional
+              value={data.deadline}
+              set={(deadline) => patch({ deadline })}
+            />
+          )}
           {editor.kind === 'future' && <Copy>{label('seriesHint')}</Copy>}
           <DateField
             name="date"
@@ -148,13 +164,13 @@ export function Form({ editor, close }: { editor: Editor; close: () => void }) {
             name="timing"
             items={timings}
             value={data.timing}
-            set={(timing) => patch({ timing })}
+            set={(timing) => patch({ timing, window: undefined })}
           />
           {data.timing !== 'flexible' && (
             <TimeField
               name="start"
               value={data.start}
-              set={(start) => patch({ start })}
+              set={(start) => patch({ start, window: undefined })}
             />
           )}
           {data.timing === 'range' && (

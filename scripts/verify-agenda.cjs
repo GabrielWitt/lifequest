@@ -30,6 +30,17 @@ async function seedPreferences(page) {
   );
 }
 
+async function checkPlannerWidths(page) {
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    check.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  await page.setViewportSize({ width: 390, height: 850 });
+}
 async function exercise(page) {
   const button = (name) =>
     page.getByRole('button', { name, exact: true }).first().click();
@@ -39,6 +50,61 @@ async function exercise(page) {
   await seedPreferences(page);
   await page.goto(origin);
   await page.setViewportSize({ width: 390, height: 850 });
+  await see('Ahora no');
+  await checkPlannerWidths(page);
+  await button('Ahora no');
+  await see('Registro de energía guardado.');
+  await page.reload();
+  await see('Normal por defecto, sin registro personal.');
+  check.equal(await page.getByText('Ahora no').count(), 0);
+  await button('Mi energía de hoy');
+  await page.getByRole('button', { name: /Baja · 60%/ }).click();
+  await see('Registro de energía guardado.');
+  await page.reload();
+  await page
+    .getByText(/Baja · 60%/)
+    .first()
+    .waitFor();
+  await page.locator('a[href="/profile"]').first().click();
+  await button('Horario y disponibilidad');
+  await page.waitForURL('**/profile?section=schedule');
+  await button('Añadir intervalo');
+  await see('Pausa horaria');
+  for (const name of ['Vacaciones', 'Enfermedad', 'Día de descanso']) {
+    check.equal(
+      await page.getByRole('button', { name, exact: true }).count(),
+      0,
+    );
+  }
+  await button('Cancelar');
+  await button('Cancelar');
+  console.log('Profile schedule and hourly options OK');
+  await page.locator('a[href="/calendar"]').first().click();
+  await button('Mañana');
+  await button('Programar descanso');
+  await button('Enfermedad');
+  await field('Días consecutivos', '5');
+  await field('Comentario', 'Synthetic rest');
+  await checkPlannerWidths(page);
+  await button('Confirmar');
+  await see('Disponibilidad guardada.');
+  await page.reload();
+  await button('Mañana');
+  await page
+    .getByText(/Synthetic rest/)
+    .first()
+    .waitFor();
+  await button('Editar · Enfermedad');
+  await field('Días consecutivos', '6');
+  await button('Confirmar');
+  await button('Editar · Enfermedad');
+  await button('Cancelar pausa');
+  await button('Confirmar');
+  await see('Disponibilidad guardada.');
+  await page.locator('a[href="/"]').first().click();
+  console.log(
+    'S02.1 check-in, reload, calendar pause, extension and cancellation OK',
+  );
   await button('Añadir misión');
   await field('Título', '   ');
   await button('Guardar');
@@ -74,7 +140,13 @@ async function exercise(page) {
     0,
   );
   await button('Hoy');
+  await button('Completadas · 1');
+  await see('Synthetic A');
+  await button('Completadas · 1');
+  check.equal(await page.getByRole('button', { name: 'Deshacer' }).count(), 0);
+  await button('Completadas · 1');
   await button('Deshacer');
+  await see('Sin horario');
   await see('Cumplimiento · 0%');
   await button('Detalles');
   await button('Editar misión');
@@ -293,6 +365,128 @@ async function verifyDecisions(page, button, field, see) {
     .waitFor({ state: 'hidden' });
   await page.locator('a[href="/"]').first().click();
   await see('Exception');
+  await button('Mañana');
+  for (const task of ['Planner A', 'Planner B']) {
+    await button('Añadir misión');
+    await field('Título', task);
+    if (task === 'Planner A') await button('Difícil');
+    await button('Trabajo');
+    await button('Guardar');
+    await see(task);
+  }
+  await button('Organizar mi día');
+  await see('Configura tu jornada antes de planificar.');
+  await button('Horario y disponibilidad');
+  await page.waitForURL('**/profile?section=schedule');
+  await button('Añadir intervalo');
+  await button('Trabajo');
+  await button('Excepción por fecha');
+  await chooseDate(1);
+  for (const [name, hour, period] of [
+    ['Inicio', 8, 'AM'],
+    ['Fin', 5, 'PM'],
+  ]) {
+    await button(name);
+    await button('Hora ' + hour);
+    await button(period);
+    await button('Confirmar');
+  }
+  await button('Añadir intervalo');
+  await button('Guardar disponibilidad');
+  await see('Disponibilidad guardada.');
+  if (process.env.LQ_CAPTURES) {
+    const copy = await page
+      .context()
+      .browser()
+      .newPage({
+        storageState: await page.context().storageState({ indexedDB: true }),
+        viewport: { width: 320, height: 800 },
+      });
+    try {
+      await copy.route('**/*', serveLocal);
+      await copy.goto(origin + '/seed');
+      await checkAdvice(copy, (name) =>
+        copy.getByRole('button', { name, exact: true }).first().click(),
+      );
+    } finally {
+      await copy.close();
+    }
+  }
+  await page.goto(origin);
+  await button('Mañana');
+  await button('Organizar mi día');
+  await button('Generar propuesta');
+  await see('Revisar propuesta');
+  await see('Sugerencias según tu energía');
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    check.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  await button('Excluir');
+  await button('Hora sugerida');
+  await button('Hora 11');
+  await button('Minutos 00');
+  await button('AM');
+  await button('Confirmar');
+  await button('Aprobar selección');
+  await see('Plan aplicado.');
+  await page.reload();
+  await button('Mañana');
+  await page.getByText(/11:00/).first().waitFor();
+  await button('Organizar mi día');
+  await button('Generar propuesta');
+  await button('Rechazar propuesta');
+  await see('Propuesta rechazada.');
+  await page.locator('a[href="/calendar"]').first().click();
+  await button('Mañana');
+  await button('Programar descanso');
+  await button('Vacaciones');
+  await button('Confirmar');
+  await see('Disponibilidad guardada.');
+  await page.goto(origin);
+  await button('Mañana');
+  await see('Vacaciones');
+  await see('Planner A');
+  await see('Planner B');
+  const notice = 'En día de descanso no es obligatorio hacerlo.';
+  await see(notice);
+  await button('Añadir misión');
+  await field('Título', 'Optional Study');
+  await button('Estudio');
+  await button('Guardar');
+  await see('Optional Study');
+  await button('Organizar mi día');
+  await button('Proponer actividades voluntarias');
+  await see('Optional Study');
+  await button('Rechazar propuesta');
+  await see('Propuesta rechazada.');
+  await field('Buscar', 'Optional Study');
+  await button('Completar');
+  await see('Sin obligaciones · Actividades voluntarias completadas · 1');
+  await page.locator('a[href="/quests"]').first().click();
+  await see('Optional Study');
+  check.equal(await page.getByText(notice).count(), 0);
+  await page.locator('a[href="/settings"]').first().click();
+  await see('Oscuro');
+  check.equal(
+    await page
+      .getByRole('button', { name: 'Horario y disponibilidad' })
+      .count(),
+    0,
+  );
+  await page.goto(origin);
+  await see('Exception');
+  console.log(
+    'Rest day, voluntary completion, planning, Quests and Profile routing OK',
+  );
+  await button('Hoy');
+  console.log(
+    'S02 partial approval, time edit, reload, rejection and widths OK',
+  );
   console.log(
     'Collision, date move, 12h time, postponement, justification, cancellation and toast OK',
   );
@@ -305,20 +499,16 @@ async function verify() {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.setDefaultTimeout(8000);
-    await page.route('**/*', async (route) => {
-      const url = new URL(route.request().url());
-      if (url.origin !== origin) return route.abort();
-      if (url.pathname === '/seed')
-        return route.fulfill({
-          contentType: 'text/html',
-          body: '<html></html>',
-        });
-      const file =
-        url.pathname.startsWith('/_expo/') || url.pathname === '/favicon.ico'
-          ? url.pathname.slice(1)
-          : 'index.html';
-      return route.fulfill({ path: path.join(root, file) });
-    });
+    await page.route('**/*', serveLocal);
+    const demo = await browser.newPage();
+    demo.setDefaultTimeout(8000);
+    demo.on('pageerror', (error) => errors.push(error.message));
+    await demo.route('**/*', serveLocal);
+    await seedPreferences(demo);
+    await demo.goto(origin);
+    await demo.getByText('Ahora no', { exact: true }).first().waitFor();
+    await verifyAdventure(demo);
+    await demo.close();
     await exercise(page);
     check.deepEqual(errors, []);
   } finally {
@@ -329,3 +519,144 @@ verify().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });
+
+async function checkAdvice(page, button) {
+  const directory = process.env.LQ_CAPTURES;
+  for (const language of ['es', 'en'])
+    for (const theme of ['fantasy', 'modern'])
+      for (const mode of ['light', 'dark']) {
+        const es = language === 'es';
+        for (const level of es
+          ? ['Baja', 'Normal', 'Alta']
+          : ['Low', 'Normal', 'High']) {
+          await page.evaluate(
+            (prefs) =>
+              new Promise((resolve, reject) => {
+                const request = indexedDB.open('lifequest', 2);
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => {
+                  const db = request.result;
+                  const tx = db.transaction('preferences', 'readwrite');
+                  tx.objectStore('preferences').put(
+                    JSON.stringify(prefs),
+                    'current',
+                  );
+                  tx.oncomplete = () => {
+                    db.close();
+                    resolve();
+                  };
+                  tx.onabort = () => reject(tx.error);
+                };
+              }),
+            { language, theme, mode },
+          );
+          await page.goto(origin);
+          await button(es ? 'Mañana' : 'Tomorrow');
+          await button(es ? 'Organizar mi día' : 'Plan my day');
+          await button(level);
+          await button(es ? 'Generar propuesta' : 'Generate proposal');
+          const heading = page.getByText(
+            es
+              ? 'Sugerencias según tu energía'
+              : 'Suggestions for your energy level',
+            { exact: true },
+          );
+          await heading.waitFor();
+          const card = heading.locator('..');
+          await card.screenshot({
+            path: path.join(
+              directory,
+              [language, theme, mode, level].join('-') + '.png',
+            ),
+          });
+          const content = await card.innerText();
+          check.match(
+            content,
+            level === 'Normal'
+              ? es
+                ? /Alterna esfuerzo/
+                : /Balance effort/
+              : ['Baja', 'Low'].includes(level)
+                ? es
+                  ? /dividirla en pasos/
+                  : /breaking it into steps/
+                : es
+                  ? /actividad opcional/
+                  : /optional activity/,
+          );
+          await button(es ? 'Rechazar propuesta' : 'Reject proposal');
+          await page
+            .getByText(es ? 'Propuesta rechazada.' : 'Proposal rejected.', {
+              exact: true,
+            })
+            .waitFor();
+        }
+        console.log(language, theme, mode, 'OK');
+      }
+}
+
+async function serveLocal(route) {
+  const url = new URL(route.request().url());
+  if (url.origin !== origin) return route.abort();
+  if (url.pathname === '/seed')
+    return route.fulfill({
+      contentType: 'text/html',
+      body: '<html></html>',
+    });
+  const file =
+    url.pathname.startsWith('/_expo/') || url.pathname === '/favicon.ico'
+      ? url.pathname.slice(1)
+      : 'index.html';
+  return route.fulfill({ path: path.join(root, file) });
+}
+
+async function verifyAdventure(page) {
+  const click = (name) =>
+    page.getByRole('button', { name, exact: true }).click();
+  const read = (store, key) =>
+    page.evaluate(
+      ([store, key]) =>
+        new Promise((resolve, reject) => {
+          const request = indexedDB.open('lifequest', 2);
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const db = request.result;
+            const result = db.transaction(store).objectStore(store).get(key);
+            result.onsuccess = () => resolve(result.result);
+            result.onerror = () => reject(result.error);
+            db.close();
+          };
+        }),
+      [store, key],
+    );
+  await page.goto(origin + '/profile');
+  const start = page.getByRole('button', { name: 'Iniciar Demo Adventure' });
+  await start.waitFor();
+  await checkPlannerWidths(page);
+  const personal = await read('journal', 'current');
+  const prefs = await read('preferences', 'current');
+  await start.click();
+  const exit = 'DEMO · Salir de la demostración';
+  await page.getByText(exit, { exact: true }).waitFor();
+  const first = await read('journal', 'demo');
+  check.equal(JSON.parse(first.value).quests.length, 12);
+  await checkPlannerWidths(page);
+  await click('Reiniciar demostración');
+  for (let attempt = 0; attempt < 80; attempt++) {
+    if ((await read('journal', 'demo')).revision > first.revision) break;
+    await page.waitForTimeout(50);
+  }
+  check.ok((await read('journal', 'demo')).revision > first.revision);
+  for (const path of ['/quests', '/calendar', '/', '/profile']) {
+    await page
+      .locator('a[href="' + path + '"]')
+      .first()
+      .click();
+    await page.getByText(exit, { exact: true }).waitFor();
+  }
+  await click(exit);
+  await start.waitFor();
+  check.deepEqual(await read('journal', 'current'), personal);
+  check.equal(await read('preferences', 'current'), prefs);
+  console.log('Demo reset, navigation, isolation OK');
+}

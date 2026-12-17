@@ -1,3 +1,4 @@
+import { pauseAt } from '@/engines/planner/pauses';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@/themes';
 import type { Journal } from '@/domain/quest';
@@ -31,6 +32,21 @@ export function Month({
     (book ? inPeriod(book, first, last) : [])
       .filter((o) => o.status !== 'cancelled')
       .map((o) => o.localDate),
+  );
+  const marks = new Map(
+    daysBetween(first, last).map((d) => {
+      const r = book && pauseAt(book.planning.settings.rules, d);
+      return [
+        d,
+        r
+          ? r.purpose === 'vacation'
+            ? '☀'
+            : r.purpose === 'sick'
+              ? '✚'
+              : '☾'
+          : '',
+      ];
+    }),
   );
   const title = new Date(cursor + 'T12:00Z').toLocaleDateString(language, {
     month: 'long',
@@ -67,7 +83,16 @@ export function Month({
       </Row>
       <Copy>
         {title}
-        {book ? ' · • ' + label('activity') : ''}
+        {book
+          ? ' · • ' +
+            label('activity') +
+            ' · ☀ ' +
+            label('vacation') +
+            ' · ✚ ' +
+            label('sick') +
+            ' · ☾ ' +
+            label('pause')
+          : ''}
       </Copy>
       <View style={styles.grid}>
         {[1, 2, 3, 4, 5, 6, 0].map((n) => (
@@ -85,7 +110,18 @@ export function Month({
             key={d}
             accessibilityRole="button"
             accessibilityLabel={
-              d + (marked.has(d) ? ' ' + label('activity') : '')
+              d +
+              (marked.has(d) ? ' ' + label('activity') : '') +
+              (marks.get(d)
+                ? ' ' +
+                  label(
+                    marks.get(d) === '☀'
+                      ? 'vacation'
+                      : marks.get(d) === '✚'
+                        ? 'sick'
+                        : 'pause',
+                  )
+                : '')
             }
             aria-selected={day === d}
             onPress={() => select(d)}
@@ -99,6 +135,11 @@ export function Month({
               {Number(d.slice(-2))}
               {marked.has(d) ? '•' : ''}
             </Text>
+            {!!marks.get(d) && (
+              <Text style={{ color: d === day ? gold : text }}>
+                {marks.get(d)}
+              </Text>
+            )}
           </Pressable>
         ))}
       </View>

@@ -1,3 +1,6 @@
+import { pastSchedule } from '@/engines/planner/today';
+import { Warning } from '../planner/common';
+import { effectiveRequired } from '@/engines/planner/pauses';
 import { QuestActions } from './actions';
 import { displayTime, displayDate } from './clock';
 import { timeSlot } from '@/engines/recurrence/time';
@@ -11,9 +14,13 @@ import { Button, Row, Copy } from './controls';
 import type { Editor } from './form';
 import { useJournal } from './store';
 export function Item({
+  now,
+  rest = false,
   row,
   edit,
 }: {
+  now?: Date;
+  rest?: boolean;
   row: QuestOccurrence;
   edit: (editor: Editor) => void;
 }) {
@@ -53,9 +60,14 @@ export function Item({
           ? displayDate(row.localDate, language)
           : label('backlog')}{' '}
         · {timing} · {q.duration} min{'\n'}
-        {label(q.category)} · {label(q.priority)} · {q.xp} XP{'\n'}
+        {label(q.context)} · {label(q.category)} · {label(q.priority)} · {q.xp}{' '}
+        XP{'\n'}
         {label(row.status)} · {label(q.repeat)}
       </Copy>
+      {rest && (row.status === 'pending' || row.status === 'inProgress') && (
+        <Warning name="restOptional" />
+      )}
+      {now && pastSchedule(row, now, slot) && <Warning name="pastSchedule" />}
       {slot?.notice && <Copy>{label('dst')}</Copy>}
       {early && <Copy>{label('early')}</Copy>}
       <Row>
@@ -74,7 +86,8 @@ export function Item({
           {!!q.description && <Copy>{q.description}</Copy>}
           <Copy>
             {label(q.difficulty)} ·{' '}
-            {label(q.required ? 'required' : 'optional')} · {q.timeZone}
+            {label(effectiveRequired(row, rest) ? 'required' : 'optional')} ·{' '}
+            {q.timeZone}
           </Copy>
           {row.completedAt && (
             <Copy>
@@ -83,6 +96,12 @@ export function Item({
                 timeZone: q.timeZone,
                 hour12: true,
               })}
+            </Copy>
+          )}
+          {row.restExcuse && (
+            <Copy>
+              {label('restDay')} · {label(row.restExcuse.type)} ·{' '}
+              {displayDate(row.restExcuse.date, language)}
             </Copy>
           )}
           {changes.length > 0 && <Copy>{label('changeLog')}</Copy>}

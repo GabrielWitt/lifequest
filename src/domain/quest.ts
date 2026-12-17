@@ -1,3 +1,10 @@
+import {
+  upgradePlanning,
+  contexts,
+  span,
+  planning,
+  initialPlanning,
+} from './planning';
 import { decision } from './decisions';
 import { z } from 'zod';
 export const categories = [
@@ -49,6 +56,7 @@ const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const fields = z.object({
   title: z.string().trim().min(1).max(150),
   description: z.string().max(3000),
+  context: z.enum(contexts).default('general'),
   category: z.enum(categories),
   difficulty: z.enum(levels),
   priority: z.enum(priorities),
@@ -56,6 +64,9 @@ const fields = z.object({
   required: z.boolean(),
   epicId: z.string().min(1).optional(),
   date: dateSchema.optional(),
+  deadline: dateSchema.optional(),
+  window: span.optional(),
+  estimated: z.boolean().optional(),
   timing: z.enum(timings),
   start: clock.optional(),
   end: clock.optional(),
@@ -127,6 +138,10 @@ const occurrence = z.object({
   questId: z.string(),
   localDate: dateSchema.optional(),
   timeZone: z.string(),
+  pauseExcused: z.boolean().optional(),
+  restExcuse: z
+    .object({ date: dateSchema, type: z.enum(['pause', 'sick', 'vacation']) })
+    .optional(),
   status: z.enum(statuses),
   snapshot: definition,
   completedAt: z.iso.datetime().optional(),
@@ -147,6 +162,7 @@ export interface ExperienceLedgerConsumer {
 export const journal = z
   .object({
     version: z.literal(2),
+    planning: z.preprocess(upgradePlanning, planning).default(initialPlanning),
     changes: z.array(decision),
     revision: z.number().int().nonnegative(),
     zone: z.string().min(1),
@@ -193,10 +209,12 @@ export function blank(date?: string): Draft {
   return {
     title: '',
     description: '',
+    context: 'general',
     category: 'mastery',
     difficulty: 'normal',
     priority: 'medium',
     duration: 30,
+    estimated: true,
     required: true,
     date,
     timing: 'flexible',

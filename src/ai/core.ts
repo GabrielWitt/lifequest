@@ -1,3 +1,4 @@
+import { settings, planProposal } from '../domain/planning';
 import { z } from 'zod';
 
 export const proposal = z.strictObject({
@@ -20,3 +21,17 @@ export async function review(
   const change = Object.freeze(proposal.parse(await provider.suggest(context)));
   return (await approve(change)) === true ? change : null;
 }
+
+export const scheduleProposal = z.strictObject({
+  action: z.literal('proposeSchedule'),
+  expectedRevision: z.number().int().nonnegative(),
+  settings,
+  reason: z.string().trim().min(1),
+  requiresApproval: z.literal(true),
+});
+export const agentProposal = z.union([
+  proposal,
+  planProposal,
+  scheduleProposal,
+]);
+export type AgentProposal = z.infer<typeof agentProposal>;

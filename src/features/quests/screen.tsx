@@ -1,3 +1,10 @@
+import { useSession } from '../demo/session';
+import { todaySections } from '@/engines/planner/today';
+import { useNow } from '../planner/common';
+import { TodayEnergy } from '../planner/energy';
+import { TimeOff } from '../planner/time-off';
+import { pauseAt, restType as pauseType } from '@/engines/planner/pauses';
+import { Planner, PlanControls, type Mode } from '../planner/planner';
 import { displayDate } from './clock';
 import { useState } from 'react';
 import { Card, Page } from '@/components/page';
@@ -40,8 +47,13 @@ function Board({
 }) {
   const { t, label, title, quests, fantasy, language } = useTheme();
   const { error, run } = useJournal();
+  const [mode, launch] = useState<Mode>();
   const [editor, edit] = useState<Editor>();
-  const [selected, select] = useState<string>();
+  const monday = useSession((s) => s.active.adventure?.monday);
+  const [selected, select] = useState<string | undefined>(
+    view === 'calendar' ? monday : undefined,
+  );
+  const [pause, setPause] = useState<number>();
   const [past, showHistory] = useState(false);
   const [limit, setLimit] = useState(25);
   const { controls, matches } = useFilters();
@@ -49,6 +61,26 @@ function Board({
   const list = view === 'quests';
   const day =
     view === 'today' && selected ? shift(today, 1) : (selected ?? today);
+  const rules = book.planning.settings.rules;
+  const current = pauseAt(rules, day);
+  if (pause !== undefined)
+    return (
+      <TimeOff
+        book={book}
+        day={day}
+        index={pause}
+        close={() => setPause(undefined)}
+      />
+    );
+  if (mode)
+    return (
+      <Planner
+        initialDay={day}
+        mode={mode}
+        book={book}
+        close={() => launch(undefined)}
+      />
+    );
   const rows = list
     ? past
       ? history(book)
@@ -60,8 +92,8 @@ function Board({
   const visible = rows.filter(
     (o) => matches(o) && (!list || past || !overdue(o, today)),
   );
-  const render = (o: QuestOccurrence) => (
-    <Item key={o.id} row={o} edit={edit} />
+  const render = (o: QuestOccurrence, now?: Date) => (
+    <Item now={now} key={o.id} row={o} edit={edit} rest={!list && !!current} />
   );
   const pageTitle = list
     ? quests
@@ -70,26 +102,29 @@ function Board({
       : day === today
         ? title
         : label('tomorrow');
-  const groups = list
-    ? [[label(past ? 'history' : 'active'), visible] as const]
-    : [
-        [
-          label('pending'),
-          visible.filter(
-            (o) => o.status === 'pending' || o.status === 'inProgress',
-          ),
-        ] as const,
-        [
-          label('done'),
-          visible.filter((o) => o.status === 'completed'),
-        ] as const,
-        [
-          label('history'),
-          visible.filter((o) =>
-            ['skipped', 'cancelled', 'missed'].includes(o.status),
-          ),
-        ] as const,
-      ];
+  const groups =
+    view === 'today'
+      ? []
+      : list
+        ? [[label(past ? 'history' : 'active'), visible] as const]
+        : [
+            [
+              label('pending'),
+              visible.filter(
+                (o) => o.status === 'pending' || o.status === 'inProgress',
+              ),
+            ] as const,
+            [
+              label('done'),
+              visible.filter((o) => o.status === 'completed'),
+            ] as const,
+            [
+              label('history'),
+              visible.filter((o) =>
+                ['skipped', 'cancelled', 'missed'].includes(o.status),
+              ),
+            ] as const,
+          ];
   return (
     <Page title={pageTitle} hero={view === 'today'} day={day}>
       {error && (
@@ -125,53 +160,153 @@ function Board({
         )}
       </Row>
       {view === 'calendar' && (
-        <Month book={book} today={today} day={day} select={select} />
+        <>
+          <Month book={book} today={today} day={day} select={select} />
+          {current && (
+            <Copy>
+              {label(pauseType(current))} {current.date} {current.until}{' '}
+              {current.comment}
+            </Copy>
+          )}
+          <Row>
+            <Button
+              title={label('pauseTitle')}
+              disabled={day < today}
+              onPress={() => setPause(-1)}
+            />
+            {current?.date && (current.until ?? current.date) >= today && (
+              <Button
+                title={label('edit') + ' · ' + label(pauseType(current))}
+                onPress={() => setPause(rules.indexOf(current))}
+              />
+            )}
+          </Row>
+        </>
       )}
       {!list && (
         <Card
           title={
-            stats.percent === null
-              ? label('noDay')
-              : label('progress') + ' · ' + stats.percent + '%'
+            current
+              ? label(
+                  pauseType(current) === 'pause'
+                    ? 'restDay'
+                    : pauseType(current),
+                )
+              : stats.percent === null
+                ? label('noDay')
+                : label('progress') + ' · ' + stats.percent + '%'
           }
         >
           <Copy>
             {displayDate(day, language)} · {book.zone}
           </Copy>
           <Copy>
-            {label('scheduled')} {rows.length} · {label('done')}{' '}
-            {stats.completed}/{stats.eligible}
+            {current ? (
+              <>
+                {label('voluntaryDone')} · {stats.voluntary}
+              </>
+            ) : (
+              <>
+                {label('scheduled')} {rows.length} · {label('done')}{' '}
+                {stats.completed}/{stats.eligible}
+              </>
+            )}
           </Copy>
-          <Copy>{label('time')}</Copy>
+          {view === 'today' && day === today && (
+            <TodayEnergy key={day} day={day} book={book} />
+          )}
+          <PlanControls day={day} book={book} launch={launch} />
         </Card>
       )}
       {controls}
       {late.length > 0 && (
         <>
           <Copy>{label('overdue')}</Copy>
-          {late.slice(0, limit).map(render)}
+          {late.slice(0, limit).map((row) => render(row))}
         </>
+      )}
+      {view === 'today' && (
+        <TodayGroups
+          key={day}
+          rows={visible}
+          render={render}
+          limit={limit}
+          more={() => setLimit(limit + 25)}
+        />
       )}
       {groups.map(
         ([name, items]) =>
           items.length > 0 && (
             <Group key={name} name={name}>
-              {items.slice(0, limit).map(render)}
+              {items.slice(0, limit).map((row) => render(row))}
             </Group>
           ),
       )}
       {visible.length + late.length === 0 && <Copy>{label('empty')}</Copy>}
-      {Math.max(visible.length, late.length) > limit && (
+      {view !== 'today' && Math.max(visible.length, late.length) > limit && (
         <Button title={label('more')} onPress={() => setLimit(limit + 25)} />
       )}
     </Page>
   );
 }
-function Group({ name, children }: React.PropsWithChildren<{ name: string }>) {
+function Group({
+  name,
+  children,
+}: React.PropsWithChildren<{ name: React.ReactNode }>) {
   return (
     <>
-      <Copy>{name}</Copy>
+      {typeof name === 'string' ? <Copy>{name}</Copy> : name}
       {children}
+    </>
+  );
+}
+
+function TodayGroups({
+  rows,
+  render,
+  limit,
+  more,
+}: {
+  rows: QuestOccurrence[];
+  render: (row: QuestOccurrence, now: Date) => React.ReactNode;
+  limit: number;
+  more: () => void;
+}) {
+  const now = useNow();
+  const { label } = useTheme();
+  const [expanded, setExpanded] = useState(false);
+  const groups = todaySections(rows);
+  return (
+    <>
+      {(['urgentGroup', 'byTime', 'untimed', 'history', 'done'] as const).map(
+        (name) => {
+          const items = groups[name];
+          if (!items.length) return null;
+          const completed = name === 'done';
+          const show = !completed || expanded;
+          return (
+            <Group
+              key={name}
+              name={
+                completed ? (
+                  <Button
+                    title={label(name) + ' · ' + items.length}
+                    expanded={expanded}
+                    onPress={() => setExpanded(!expanded)}
+                  />
+                ) : (
+                  label(name)
+                )
+              }
+            >
+              {show && items.slice(0, limit).map((row) => render(row, now))}
+              {show && items.length > limit && (
+                <Button title={label('more')} onPress={more} />
+              )}
+            </Group>
+          );
+        },
+      )}
     </>
   );
 }

@@ -2,6 +2,19 @@ import { messages, term, type Label } from './quests';
 import { createInstance } from 'i18next';
 
 const es = {
+  demoMode: 'Modo demostración',
+  demoLevel: 'Nivel',
+  demoCount: 'misiones base con repeticiones durante la semana',
+  demoBio:
+    'Alex desarrolla software, busca empleo y estudia IA. Combina proyectos propios y producción multimedia con su pareja, sus mascotas y su vida espiritual.',
+  demoInfo:
+    'Prueba Hoy, recurrencias, calendario, disponibilidad y energía. Genera un plan para aprobar o rechazar horarios. Hoy sigue el reloj real.',
+  demoPrivacy:
+    'Tus datos personales permanecen intactos. Iniciar o reiniciar reemplaza solo la demo. Al abrir de nuevo la app vuelves a tu perfil personal.',
+  currentWeek: 'Usar la semana actual',
+  startDemo: 'Iniciar Demo Adventure',
+  resetDemo: 'Reiniciar demostración',
+  exitDemo: 'Salir de la demostración',
   today: 'Hoy',
   fantasyQuests: 'Misiones',
   modernQuests: 'Tareas',
@@ -35,6 +48,19 @@ const es = {
   normal: 'Para las demás tareas sugiero prioridad normal.',
 };
 const en: Record<keyof typeof es, string> = {
+  demoMode: 'Demo Mode',
+  demoLevel: 'Level',
+  demoCount: 'base quests with repeats during the week',
+  demoBio:
+    'Alex is a software developer looking for work and studying AI. Alex balances personal projects and media production with a partner, pets and spiritual life.',
+  demoInfo:
+    'Try Today, recurrence, calendar, availability and energy. Generate a plan to approve or reject time slots. Today uses the real clock.',
+  demoPrivacy:
+    'Your personal data stays untouched. Starting or resetting replaces only the demo. Reopening the app returns to your personal profile.',
+  currentWeek: 'Use current week',
+  startDemo: 'Start Demo Adventure',
+  resetDemo: 'Reset demo',
+  exitDemo: 'Exit demo',
   today: 'Today',
   fantasyQuests: 'Quests',
   modernQuests: 'Tasks',

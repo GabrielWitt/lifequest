@@ -3,10 +3,11 @@ import { StyleSheet, Text, Pressable, View } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { actions } from '@/design/tokens';
 import { useTheme } from '@/themes';
-import { useNotices } from './notices';
+import { useSession } from '@/features/demo/session';
 
 const enter = FadeInDown.duration(180).reduceMotion(ReduceMotion.System);
 export function Toast() {
+  const useNotices = useSession((s) => s.active.notices);
   const { message, dismiss } = useNotices();
   const { label } = useTheme();
   useEffect(() => () => dismiss(), [dismiss]);

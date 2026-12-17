@@ -1,4 +1,13 @@
+import { plannerLabels } from './planner';
 const labels = {
+  ...plannerLabels,
+  urgentGroup: ['Urgentes', 'Urgent'],
+  byTime: ['Por horario', 'Scheduled'],
+  untimed: ['Sin horario', 'Unscheduled'],
+  pastSchedule: [
+    'El horario programado ya pasó.',
+    'The scheduled time has passed.',
+  ],
   editQuest: ['Editar misión', 'Edit quest'],
   cancelPrompt: [
     '¿Cancelar solo esta ocurrencia? El historial se conservará.',

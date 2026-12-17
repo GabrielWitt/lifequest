@@ -20,13 +20,13 @@ export function DateField({
   optional,
   set,
 }: {
-  name: 'date' | 'until';
+  name: 'date' | 'until' | 'deadline' | 'endsAt' | 'planDate';
   value?: string;
   optional: boolean;
   set: (day?: string) => void;
 }) {
   const { label, language } = useTheme();
-  const today = useJournal((s) => s.today);
+  const today = useJournal().today;
   const [draft, select] = useState<string>();
   const [cursor, navigate] = useState(today);
   const close = () => select(undefined);
@@ -44,7 +44,13 @@ export function DateField({
         title={
           value
             ? displayDate(value, language)
-            : label(name === 'date' ? 'backlog' : 'optionalDate')
+            : label(
+                !optional
+                  ? 'choose'
+                  : name === 'date'
+                    ? 'backlog'
+                    : 'optionalDate',
+              )
         }
         accessibilityLabel={label(name)}
         onPress={open}
@@ -165,7 +171,7 @@ export function TimeField({
   value,
   set,
 }: {
-  name: 'start' | 'end';
+  name: 'start' | 'end' | 'suggested';
   value?: string;
   set: (v: string) => void;
 }) {

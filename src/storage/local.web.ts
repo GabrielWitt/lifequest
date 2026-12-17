@@ -36,9 +36,9 @@ function transact<T>(
     };
   });
 }
-function read(name: 'preferences' | 'journal') {
+function read(name: 'preferences' | 'journal', key = 'current') {
   return transact<string | null>(name, 'readonly', (store, done) => {
-    const get = store.get('current');
+    const get = store.get(key);
     get.onsuccess = () =>
       done(
         name === 'journal' ? (get.result?.value ?? null) : (get.result ?? null),
@@ -53,15 +53,19 @@ export const local: PreferenceStorage = {
       done();
     }),
 };
-export const journalStorage: JournalStorage = {
-  readJournal: () => read('journal'),
-  compareAndSet: (revision, value) =>
-    transact<boolean>('journal', 'readwrite', (store, done) => {
-      const get = store.get('current');
-      get.onsuccess = () => {
-        if ((get.result?.revision ?? 0) !== revision) return done(false);
-        store.put({ revision: revision + 1, value }, 'current');
-        done(true);
-      };
-    }),
-};
+function journalFor(key: 'current' | 'demo'): JournalStorage {
+  return {
+    readJournal: () => read('journal', key),
+    compareAndSet: (revision, value) =>
+      transact<boolean>('journal', 'readwrite', (store, done) => {
+        const get = store.get(key);
+        get.onsuccess = () => {
+          if ((get.result?.revision ?? 0) !== revision) return done(false);
+          store.put({ revision: revision + 1, value }, key);
+          done(true);
+        };
+      }),
+  };
+}
+export const journalStorage = journalFor('current');
+export const demoStorage = journalFor('demo');

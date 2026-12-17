@@ -12,10 +12,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '@/themes';
 import { Button } from './controls';
 export function Dialog({
+  closeTitle,
   title,
   close,
   children,
-}: PropsWithChildren<{ title: string; close: () => void }>) {
+}: PropsWithChildren<{
+  closeTitle?: string;
+  title: string;
+  close: () => void;
+}>) {
   const { surface, radius, text, label } = useTheme();
   return (
     <Modal transparent visible onRequestClose={close}>
@@ -43,7 +48,7 @@ export function Dialog({
             >
               {children}
             </ScrollView>
-            <Button title={label('cancel')} onPress={close} />
+            <Button title={closeTitle ?? label('cancel')} onPress={close} />
           </View>
         </KeyboardAvoidingView>
       </SafeAreaView>

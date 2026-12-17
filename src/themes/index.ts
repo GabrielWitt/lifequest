@@ -1,17 +1,13 @@
 import { Platform } from 'react-native';
 import { actions, palettes } from '@/design/tokens';
 import { questTranslator, translator } from '@/locales';
-import { local } from '@/storage/local';
-import {
-  createPreferenceStore,
-  preferenceRepository,
-} from '@/storage/preferences';
-
-export const usePreferences = createPreferenceStore(
-  preferenceRepository(local),
-);
+import { useSession } from '@/features/demo/session';
+export function usePreferences() {
+  const useStore = useSession((s) => s.active.preferences);
+  return useStore();
+}
 export function useTheme() {
-  const { theme, mode, language } = usePreferences((state) => state.current);
+  const { theme, mode, language } = usePreferences().current;
   const [background, surface, text, muted, primary, gold, border] =
     palettes[theme][mode];
   const fantasy = theme === 'fantasy';

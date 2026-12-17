@@ -2,10 +2,20 @@ import type { Label } from '../../locales/quests';
 import { changed } from '../../engines/quests/decisions';
 import { create } from 'zustand';
 import type { Journal } from '../../domain/quest';
-import type { Command } from '../../engines/quests';
-import type { journalRepository } from '../../storage/journal';
+import type {
+  JournalCommand as Command,
+  journalRepository,
+} from '../../storage/journal';
 function success(command: Command): Label {
   switch (command.kind) {
+    case 'checkIn':
+      return 'energySaved';
+    case 'saveHours':
+      return 'hoursSaved';
+    case 'applyPlan':
+      return 'planApplied';
+    case 'rejectPlan':
+      return 'planRejected';
     case 'add':
       return 'createdToast';
     case 'archive':
@@ -33,6 +43,7 @@ interface State {
   today: string;
   busy: boolean;
   error: boolean;
+  problem?: Label;
   run(command?: Command): Promise<boolean>;
 }
 export function createJournalStore(
@@ -46,17 +57,31 @@ export function createJournalStore(
     async run(command) {
       const { book, busy } = get();
       if (busy || (!book && command)) return false;
-      set({ busy: true, error: false });
+      set({ busy: true, error: false, problem: undefined });
       try {
         const result =
           command && book
             ? await repository.commit(book, command)
             : await repository.load();
         set({ ...result, busy: false });
-        if (command) notify(success(command));
+        if (command && command.kind !== 'generatePlan')
+          notify(success(command));
         return true;
-      } catch {
-        set({ busy: false, error: true });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '';
+        const problem =
+          message === 'stale' || message === 'conflict'
+            ? 'stale'
+            : message === 'pauseOverlap' ||
+                message === 'invalidZone' ||
+                message === 'energyLimit' ||
+                message === 'invalidSlot' ||
+                message === 'planOverlap' ||
+                message === 'needsHours' ||
+                message === 'pastDay'
+              ? message
+              : undefined;
+        set({ busy: false, error: true, problem });
         if (command) notify('errorToast');
         return false;
       }

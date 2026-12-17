@@ -1,3 +1,5 @@
+import { pauseAt, restType } from '../planner/pauses';
+import { initialPlanning } from '../../domain/planning';
 import {
   changed,
   conflicts,
@@ -29,6 +31,7 @@ export type Command =
 export function emptyJournal(zone: string): Journal {
   return {
     version: 2,
+    planning: initialPlanning(),
     changes: [],
     revision: 0,
     nextId: 1,
@@ -44,18 +47,32 @@ export function open(o: QuestOccurrence) {
 export function canComplete(o: QuestOccurrence, today: string) {
   return open(o) && (o.snapshot.repeat === 'once' || o.localDate === today);
 }
+function closeOccurrence(book: Journal, row: QuestOccurrence) {
+  const date = row.localDate;
+  if (!date) return;
+  const rest = pauseAt(book.planning.settings.rules, date);
+  if (rest) row.restExcuse = { date, type: restType(rest) };
+  if (row.snapshot.repeat === 'once') return;
+  if (rest) {
+    row.status = 'skipped';
+    row.pauseExcused = true;
+  } else row.status = 'missed';
+  book.records[row.id] = row;
+}
 export function closeDays(book: Journal, today: string) {
   const last = shift(today, -1);
   if (book.closedThrough && book.closedThrough >= last) return;
   const reserved = reservedSlots(book.records);
   for (const item of Object.values(book.records)) {
     if (
-      item.snapshot.repeat !== 'once' &&
       item.localDate &&
+      (!book.closedThrough ||
+        item.localDate > book.closedThrough ||
+        item.snapshot.repeat !== 'once') &&
       item.localDate <= last &&
       open(item)
     )
-      item.status = 'missed';
+      closeOccurrence(book, item);
   }
   for (const q of book.quests) {
     if (q.repeat === 'once' || !q.date || q.archived) continue;
@@ -70,8 +87,7 @@ export function closeDays(book: Journal, today: string) {
     while (start <= end) {
       const stop = shift(start, 365) < end ? shift(start, 365) : end;
       for (const row of generate(q, start, stop)) {
-        if (!reserved.has(row.id))
-          book.records[row.id] = { ...row, status: 'missed' };
+        if (!reserved.has(row.id)) closeOccurrence(book, row);
       }
       start = shift(stop, 1);
     }
@@ -251,6 +267,8 @@ function change(book: Journal, command: Command, today: string, now: string) {
     ...q,
     ...data,
     date: data.date,
+    deadline: data.deadline,
+    window: data.window,
     start: data.start,
     end: data.end,
     until: data.until,

@@ -84,7 +84,14 @@ export function postpone(
   const after = {
     ...row,
     status: 'pending' as const,
-    snapshot: { ...row.snapshot, timing, start, end, updatedAt: now },
+    snapshot: {
+      ...row.snapshot,
+      window: undefined,
+      timing,
+      start,
+      end,
+      updatedAt: now,
+    },
   };
   book.records[row.id] = after;
   if (data.repeat === 'once') {

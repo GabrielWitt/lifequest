@@ -28,3 +28,10 @@ Las tres rutas de agenda usan QuestScreen en src/features/quests. El mismo formu
 4. El futuro asistente puede recibir consultas de assistantQueries para pendientes, prioridades, duración, series, historial y bloques ocupados/libres. Usa el mismo planificador que las vistas. Los proveedores conservan sus contratos sin acceso al almacenamiento. Las propuestas futuras requerirán validación, aprobación humana y comandos de dominio.
 
 El documento JSON permite confirmar estado y eventos con una escritura. El coste de carga y escritura crece con el historial. Antes de escalar a historiales grandes conviene medir y migrar a registros indexados. Gamificación, memoria e integraciones siguen reservadas. Ver [reglas](BUSINESS_RULES.md).
+
+## S02 · Planificación diaria
+
+- `domain/planning.ts` reúne los contratos Zod. `engines/planner/intervals.ts` y `context.ts` calculan el tiempo civil y la ocupación con el reloj inyectado. `priority.ts`, `scheduler.ts` y `review.ts` ordenan, asignan y comprueban la selección sin React ni acceso a disco.
+- `features/planner` comparte editor de horarios, controles y vista previa entre agenda, calendario, asistente y ajustes. El reloj visual se refresca cada 30 segundos. La validación definitiva usa el reloj de la operación. Los campos de decisión permanecen en la vista hasta confirmar.
+- `storage/journal.ts` despacha comandos hacia `engines/planner/service.ts`. Para aplicar o rechazar relee el documento, comprueba revisión y cierre diario y recupera la propuesta por ID. Solo acepta IDs, horas y ajustes de estimaciones autorizados. Valida todas las acciones juntas y pasa cada cambio al comando single del motor de misiones sobre copias en memoria.
+- Una comparación y escritura de revisión guarda el conjunto, su historial y feedback. Una carrera entre pestañas, un error o un segundo envío no pueden duplicar cambios. El aviso de éxito sale tras la confirmación. Ante conflicto se recarga y regenera.

@@ -1,3 +1,4 @@
+import { effectiveRequired, pauseAt } from './pauses';
 import { timeSlot } from '../recurrence/time';
 import type { Journal, QuestOccurrence } from '../../domain/quest';
 import { priorities } from '../../domain/quest';
@@ -15,13 +16,19 @@ export function inPeriod(book: Journal, from: string, to = from) {
     if (item.localDate && item.localDate >= from && item.localDate <= to)
       rows.set(item.id, item);
   }
-  return [...rows.values()].sort(
-    (a, b) =>
-      (a.localDate ?? '').localeCompare(b.localDate ?? '') ||
-      (a.snapshot.start ?? '99').localeCompare(b.snapshot.start ?? '99') ||
-      priorities.indexOf(b.snapshot.priority) -
-        priorities.indexOf(a.snapshot.priority),
-  );
+  return [...rows.values()]
+    .map((o) =>
+      o.localDate && pauseAt(book.planning.settings.rules, o.localDate)
+        ? { ...o, pauseExcused: true }
+        : o,
+    )
+    .sort(
+      (a, b) =>
+        (a.localDate ?? '').localeCompare(b.localDate ?? '') ||
+        (a.snapshot.start ?? '99').localeCompare(b.snapshot.start ?? '99') ||
+        priorities.indexOf(b.snapshot.priority) -
+          priorities.indexOf(a.snapshot.priority),
+    );
 }
 export function active(book: Journal, today: string) {
   const rows: QuestOccurrence[] = [];
@@ -63,13 +70,21 @@ export const overdue = (o: QuestOccurrence, today: string) =>
   o.localDate < today;
 export function progress(rows: QuestOccurrence[]) {
   const eligible = rows.filter(
-    (o) => o.localDate && o.status !== 'cancelled' && o.status !== 'skipped',
+    (o) =>
+      o.localDate &&
+      !o.pauseExcused &&
+      o.status !== 'cancelled' &&
+      o.status !== 'skipped',
+  ).length;
+  const voluntary = rows.filter(
+    (o) => o.pauseExcused && o.status === 'completed',
   ).length;
   const completed = rows.filter(
-    (o) => o.localDate && o.status === 'completed',
+    (o) => o.localDate && !o.pauseExcused && o.status === 'completed',
   ).length;
   return {
     eligible,
+    voluntary,
     completed,
     percent: eligible ? Math.round((completed * 100) / eligible) : null,
   };
@@ -118,6 +133,11 @@ export function assistantQueries(book: Journal, today: string) {
         .filter(open)
         .map((o) => ({
           ...o.snapshot,
+          effectiveRequired: effectiveRequired(
+            o,
+            !!o.localDate &&
+              !!pauseAt(book.planning.settings.rules, o.localDate),
+          ),
           weekdays: [...o.snapshot.weekdays],
           localDate: o.localDate,
         })),

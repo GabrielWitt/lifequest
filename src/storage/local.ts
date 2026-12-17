@@ -41,27 +41,34 @@ export const local: PreferenceStorage = {
   },
 };
 
-export const journalStorage: JournalStorage = {
-  async readJournal() {
-    const db = await database();
-    const row = await db.getFirstAsync<{ value: string }>(
-      'SELECT value FROM quest_journal WHERE id=1',
-    );
-    return row?.value ?? null;
-  },
-  async compareAndSet(revision, value) {
-    const db = await database();
-    const result =
-      revision === 0
-        ? await db.runAsync(
-            'INSERT OR IGNORE INTO quest_journal(id,revision,value) VALUES(1,1,?)',
-            value,
-          )
-        : await db.runAsync(
-            'UPDATE quest_journal SET revision=revision+1,value=? WHERE id=1 AND revision=?',
-            value,
-            revision,
-          );
-    return result.changes === 1;
-  },
-};
+function journalFor(key: 1 | 2): JournalStorage {
+  return {
+    async readJournal() {
+      const db = await database();
+      const row = await db.getFirstAsync<{ value: string }>(
+        'SELECT value FROM quest_journal WHERE id=?',
+        key,
+      );
+      return row?.value ?? null;
+    },
+    async compareAndSet(revision, value) {
+      const db = await database();
+      const result =
+        revision === 0
+          ? await db.runAsync(
+              'INSERT OR IGNORE INTO quest_journal(id,revision,value) VALUES(?,1,?)',
+              key,
+              value,
+            )
+          : await db.runAsync(
+              'UPDATE quest_journal SET revision=revision+1,value=? WHERE id=? AND revision=?',
+              value,
+              key,
+              revision,
+            );
+      return result.changes === 1;
+    },
+  };
+}
+export const journalStorage = journalFor(1);
+export const demoStorage = journalFor(2);

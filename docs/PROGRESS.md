@@ -1,4 +1,20 @@
-# LifeQuest · 16 de diciembre de 2026
+# LifeQuest · 17 de diciembre de 2026
+
+## S02.3 · IMPLEMENTED — AWAITING MANUAL VALIDATION
+
+[Demo Adventure](sprints/S02.3.md) disponible desde Perfil. 12 misiones base, semana seleccionable y almacenamiento separado. Jest 169/169, TypeScript, lint, exportaciones web/iOS/Android y Chrome con IndexedDB de 320 a 1440 px. Expo Doctor 19/20 por cuatro diferencias conocidas. La comprobación local de dependencias usó metadatos offline. Sin compilación ni ejecución nativa en esta entrega. Pendientes la revisión humana de demo, SQLite en dispositivos y las once comprobaciones anteriores. S03A sin iniciar.
+
+## S02.2 · IMPLEMENTED — AWAITING MANUAL VALIDATION
+
+[Descanso y Perfil](sprints/S02.2.md). Perfil centraliza el horario. Calendario administra descansos por fecha. Hoy mantiene la agenda y distingue actividades voluntarias. El addendum incorpora afinidad por dificultad y consejos localizados. Hoy agrupa por urgencia, horario y flexibilidad con completadas desplegables. Regresión de 164 pruebas en siete suites. Se conservan la fórmula de energía y los pendientes técnicos anteriores. El usuario aprobó 9/12 del addendum de energía y el funcionamiento en iPhone físico. Tres casos pendientes sin desglose. Falta validar manualmente el orden nuevo. S03A no iniciado.
+
+## S02.1 · IMPLEMENTED — AWAITING MANUAL VALIDATION
+
+[Calendario, contextos y energía](sprints/S02.1.md). Jest 126/126 tras añadir tres casos al primer pase de 123. Se conservan los pendientes técnicos anteriores y las cuatro diferencias de versiones. S03A no iniciado.
+
+## S02 · IMPLEMENTED — AWAITING MANUAL VALIDATION
+
+El usuario aprobó 12/20. Quedan ocho validaciones manuales pendientes. [Smart Daily Planner](sprints/S02.md) incorpora disponibilidad y energía locales, propuestas explicables y aplicación selectiva atómica. Jest 95/95. Ver [regresión y validación pendiente](TEST_PLAN.md#s02). Persisten las cuatro diferencias de versiones de Expo. S03A no iniciado.
 
 ## S01.1 · COMPLETED — APPROVED
 
@@ -6,7 +22,7 @@
 
 ## S01 · COMPLETED — APPROVED
 
-El usuario aprobó 21/21 pruebas manuales, incluida la reprogramación que quedaba pendiente. Ver [entrega](sprints/S01.md) y [validación](TEST_PLAN.md). S02 sigue sin iniciar y requiere autorización independiente.
+El usuario aprobó 21/21 pruebas manuales, incluida la reprogramación que quedaba pendiente. Ver [entrega](sprints/S01.md) y [validación](TEST_PLAN.md).
 
 - Base aprobada S00 recuperada por avance rápido. Seis pruebas de referencia correctas antes de implementar.
 - Jest 38/38 en tres suites, incluidas las seis originales. TypeScript, lint, revisión de dependencias, Expo Doctor 20/20 y exportación web, iOS y Android satisfactorios.
@@ -47,4 +63,4 @@ Jest 59/59, Expo Doctor 20/20, TypeScript, ESLint y exportaciones de las tres pl
 
 Jest pasó 59/59. Lint, TypeScript, exportaciones web, Android e iOS y el recorrido de Chrome en cinco anchos pasaron. Se verificaron las migraciones con SQLite en memoria, IndexedDB en Chrome y Journal en Jest.
 
-**Expo Doctor pasó 19/20 al cierre.** El control de versiones y expo install --check indicaron diferencias en @expo/ui, expo, expo-router y react-native-worklets. Se conservaron las versiones instaladas y los [pendientes técnicos](TEST_PLAN.md#regresión-conjunta-de-cierre). S02 no se ha iniciado.
+**Expo Doctor pasó 19/20 al cierre.** El control de versiones y expo install --check indicaron diferencias en @expo/ui, expo, expo-router y react-native-worklets. Se conservaron las versiones instaladas y los [pendientes técnicos](TEST_PLAN.md#regresión-conjunta-de-cierre).

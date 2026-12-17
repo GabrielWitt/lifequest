@@ -1,6 +1,8 @@
+import { useStore } from 'zustand';
 import { Toast } from '@/components/toast';
 import { localDay } from '@/engines/recurrence/dates';
-import { useJournal } from '@/features/quests/store';
+import { useSession, switchSession } from '@/features/demo/session';
+import { Button } from '@/features/quests/controls';
 import { Slot } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -17,6 +19,12 @@ import { layoutFor } from '@/design/tokens';
 import { usePreferences, useTheme } from '@/themes';
 
 export default function Layout() {
+  const {
+    active: { journal, adventure },
+    generation,
+    switching,
+  } = useSession();
+  const busy = useStore(journal, (s) => s.busy);
   const layout = layoutFor(useWindowDimensions().width);
   const { hydrate, error, current } = usePreferences();
   const { background, text, t } = useTheme();
@@ -25,21 +33,21 @@ export default function Layout() {
   }, [hydrate]);
   useEffect(() => {
     const refresh = () => {
-      void useJournal.getState().run();
+      void journal.getState().run();
     };
     refresh();
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') refresh();
     });
     const timer = setInterval(() => {
-      const { book, today, error } = useJournal.getState();
+      const { book, today, error } = journal.getState();
       if (book && !error && localDay(book.zone) !== today) refresh();
     }, 60000);
     return () => {
       subscription.remove();
       clearInterval(timer);
     };
-  }, []);
+  }, [journal]);
   const nav = <Navigation layout={layout} />;
   return (
     <SafeAreaView style={[styles.fill, { backgroundColor: background }]}>
@@ -52,7 +60,14 @@ export default function Layout() {
               {t('error')}
             </Text>
           )}
-          <Slot />
+          {adventure && (
+            <Button
+              title={'DEMO · ' + t('exitDemo')}
+              disabled={switching || busy}
+              onPress={() => void switchSession()}
+            />
+          )}
+          <Slot key={generation} />
           <Toast />
         </View>
         {layout === 'bottom' && nav}

@@ -109,3 +109,56 @@ La ejecución nativa en simulador iOS corresponde a la verificación anterior. E
 | react-native-worklets | 0.13.0 | 0.13.3 |
 
 Revisar las actualizaciones compatibles en una tarea independiente. Se mantienen los [pendientes de S00](sprints/S00.md#pendientes-técnicos), incluida la ejecución y persistencia en Android, accesibilidad, arranque autónomo en modo avión, soporte web sin conexión, distribución y avisos transitivos de npm. Quedan por verificar los controles táctiles en hardware por plataforma. El diseño sigue aprobado como provisional.
+
+## S02
+
+**IMPLEMENTED — AWAITING MANUAL VALIDATION**. [Lista para el usuario](sprints/S02.md#validación-manual-pendiente). S00 18/18, S01 21/21 y S01.1 20/20 conservan su aprobación.
+
+| Comprobación | Resultado |
+|---|---|
+| npm test | 59/59 antes de implementar y 95/95 al finalizar, cinco suites. Las 36 pruebas nuevas incluyen 40 conjuntos de datos para verificar ocupación, presupuesto y ausencia de solapamientos |
+| npx tsc --noEmit y npx expo lint | Correctos sin diagnósticos finales |
+| npx expo export --platform all | Exportación web, iOS y Android correcta |
+| npx expo install --check y npx --yes expo-doctor | Ambos salen con código 1. Doctor 19/20, mismas cuatro diferencias de versiones de la tabla anterior |
+| Chrome con scripts/verify-agenda.cjs | Correcto con IndexedDB de prueba y peticiones externas bloqueadas. Jornada por fecha, edición de hora, aprobación parcial, recarga, rechazo, preferencias y regresión de las seis vistas. Sin desbordamiento de página en la vista previa a 320, 390, 768, 1024 y 1440 px |
+| Expo Go, simulador iPhone 17 Pro | Copia instrumentada con SQLite separado y diario sintético v2 sin planning. Se guardaron horas, propuesta y aprobación mediante el almacén real. Tras terminar y reabrir el proceso se confirmó inicio a las 08:00, historial, feedback y estado applied |
+| git diff --check | Correcto |
+
+La primera apertura del simulador agotó el tiempo de espera. Se reintentó y corrigió la preparación temporal del diario. Se repitieron escritura y lectura con la versión final. El recorrido de Chrome fija explícitamente hora y minutos de la edición. La cobertura de Jest incluye conflicto entre revisiones, fallo de escritura, reenvío, migración, descanso, zona, salto horario, límites y estimaciones. El simulador verifica integración programática. Quedan pendientes la revisión táctil, dispositivos físicos para S02, ejecución en Android, accesibilidad completa y arranque autónomo sin red. Siguen vigentes los pendientes técnicos anteriores.
+
+## S02.1
+
+S02 conserva 12/20 aprobaciones manuales. Las ocho restantes tienen cobertura automatizada. Jest comprueba vacaciones y enfermedad, presupuestos bajo, normal y alto, falta de espacio sin mutar pendientes, horarios editados, colisiones, rechazo sin cambiar misiones y revisiones desactualizadas. No se consideran fallos ni aprobaciones manuales.
+
+- Referencia de 95/95. Primer pase ampliado 123/123. Regresión de 126/126 en seis suites tras añadir presupuesto personalizado, invalidación por contexto y migración con propuesta. TypeScript y ESLint sin diagnósticos finales. Exportación web, Android e iOS correcta.
+- Chrome con IndexedDB aislado comprobó omisión, declaración, recarga, creación, extensión y cancelación de enfermedad, tareas laborales, aprobación parcial, rechazo, migración de preferencias y las seis rutas a 320, 390, 768, 1024 y 1440 px.
+- Simulador iPhone 17 Pro con SQLite separado y copia instrumentada. Tras reintentar el arranque se verificó la migración de planning v1, energía baja, pausa, planificación laboral y recuperación de las decisiones tras reiniciar Expo Go. Sin revisión táctil física.
+- Expo Doctor 19/20 y expo install --check con las cuatro diferencias de S02. Persisten los pendientes técnicos anteriores.
+
+## S02.2
+
+**IMPLEMENTED — AWAITING MANUAL VALIDATION**. [Checklist de descanso y Perfil](sprints/S02.2.md).
+
+- Jest pasó 141/141 en siete suites. Se conservaron las 126 de S02.1 y se añadieron 15. Se actualizó una expectativa de S02.1 porque la puntual de un día de descanso también queda fuera del denominador de obligaciones.
+- TypeScript estricto, ESLint y exportaciones Expo para web, Android e iOS pasaron. Expo Doctor 19/20 y el control de compatibilidad siguen señalando las cuatro versiones documentadas en S02. Sin cambios de dependencias.
+- Chrome e IndexedDB con datos sintéticos. Se comprobó el acceso desde Perfil y desde el planificador sin horario, ausencia de edición duplicada en Ajustes y de vacaciones o enfermedad en el formulario horario. Se verificaron vacaciones, creación en otro contexto, propuesta voluntaria, rechazo, finalización, recuento y listado en Misiones sin el aviso. Control de ancho a 320, 390, 768, 1024 y 1440 px.
+- iPhone 17 Pro simulado en Expo Go con base SQLite sintética independiente. Una enfermedad parcial previa de 08:00 a 09:00 mantuvo su duración. Se creó un descanso completo con horario laboral y se aprobó voluntariamente una actividad de estudio a las 09:00. Tras reiniciar el proceso se verificaron la hora, la regla original, la exención, required, la energía, el historial y el estado aplicado. Integración programática, pendiente de revisión táctil.
+- Se revisaron los ocho casos pendientes de S02 y la lista de S02.1 contra la regresión de intervalos, energía, conflictos, falta de espacio, edición, reanudación, aprobación parcial, rechazo, migración y obsolescencia. La evidencia técnica no sustituye la validación manual de idiomas, temas, contraste, accesibilidad, cambio real de fecha y dispositivos. S02 sigue con 12/20 aprobados. S02.1 y S02.2 esperan revisión humana.
+
+### S02.2 · Addendum de energía
+
+Jest pasó 152/152 en siete suites, incluidas 11 pruebas nuevas sobre afinidad, urgencia, obligatoriedad, límites personalizados, protecciones, edición, traducciones, persistencia, aprobación parcial y propuestas antiguas. Pasaron TypeScript, Expo lint y la exportación para Android, iOS y web. La regresión de Chrome con IndexedDB verificó el encabezado de consejos en la revisión, edición, aprobación parcial, rechazo, recarga y anchos de 320, 390, 768, 1024 y 1440 px. Falta validación manual del addendum y ejecución nativa de estos cambios.
+
+### S02.2 · Orden de Hoy y verificación final
+
+- Base 152/152 y final 164/164 en siete suites. Pasaron TypeScript, Expo lint y exportación web, Android e iOS. Expo Doctor 19/20 mantiene las diferencias de @expo/ui, expo, expo-router y react-native-worklets. No se cambiaron versiones.
+- El test de rechazo relee el Journal sintético antes y después. Solo varían revisión, estado de propuesta y feedback de rechazo y descartes. Permanecen idénticas las definiciones, ocurrencias, horarios, prioridades, dificultades, XP, eventos de finalización, cambios, preferencias y disponibilidad.
+- Chrome e IndexedDB pasaron filtros, acordeón, Deshacer, descanso, aprobación parcial, rechazo, recarga y anchos de 320, 390, 768, 1024 y 1440 px. Con LQ_CAPTURES apuntando a una carpeta temporal, scripts/verify-agenda.cjs comprueba 24 combinaciones de energía, idioma, universo y apariencia a 320 px. Se inspeccionaron ocho capturas representativas, una por combinación de idioma, universo y apariencia. Se aisló esta matriz para conservar el idioma de la regresión principal.
+- Expo Go en iPhone 17 Pro simulado, con copia instrumentada y SQLite sintético. Tras un timeout inicial, escritura y reinicio pasaron. Se verificaron la regla parcial antigua, descanso completo, actividad voluntaria programada, grupo por horario, energía, recomendaciones y estado aplicado. La ejecución fue programática. La aprobación del usuario en iPhone físico corresponde al addendum previo al orden nuevo.
+- La [auditoría de S02.2](sprints/S02.2.md) distingue cobertura técnica de aprobación manual.
+
+## S02.3
+
+- Jest cubre la semana de referencia, cambio de año, propuestas, aprobación y rechazo, reinicio, feedback y escrituras con revisión anterior.
+- scripts/verify-agenda.cjs usa un contexto separado para iniciar, reiniciar, navegar y salir. Compara el Journal personal y las preferencias en IndexedDB.
+- Pendiente en dispositivo con datos sintéticos. Crear una propuesta personal, entrar en demo, elegir la semana actual y reiniciar. Cambiar energía, idioma y tema, completar una misión, aprobar y rechazar propuestas distintas. Salir desde Calendario y verificar perfil, ajustes, propuesta y eventos originales. Reiniciar la app y confirmar el arranque personal. Repetir sin red en iOS y Android y comprobar cambio de día según la zona.
